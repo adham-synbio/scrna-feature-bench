@@ -1,0 +1,51 @@
+# configs/benchmark.yaml
+# scRNA-seq Feature Selection Benchmark — configuration
+
+# ── Data ──────────────────────────────────────────────────────────────────────
+data:
+  data_dir: "data"           # where .h5ad files are stored
+  results_dir: "results"     # output root
+
+  # Datasets to benchmark. Each must be present as <name>.h5ad in data_dir.
+  # Run:  python scripts/download_data.py  to populate data_dir.
+  datasets:
+    - pbmc3k
+    - visium_heart
+    - visium_brain
+
+# ── Feature selection ─────────────────────────────────────────────────────────
+feature_selection:
+  n_features: 2000           # target number of features per method
+
+  # Which method groups to run.
+  # Set to false to skip an entire group (e.g. dl requires GPU + captum).
+  run_scanpy:      true
+  run_statistical: true
+  run_ml:          true
+  run_dl:          false     # set true if GPU is available
+
+# ── Preprocessing ─────────────────────────────────────────────────────────────
+preprocessing:
+  # Leiden clustering (used for DL attribution methods)
+  n_pcs:       40
+  n_neighbors: 10
+  resolution:  1.0
+
+  # DL classifier training
+  dl_n_epochs: 20
+  dl_sample_size: 500        # number of cells to use for attribution
+
+# ── Evaluation ────────────────────────────────────────────────────────────────
+evaluation:
+  # Metrics computed after re-clustering with selected features
+  metrics:
+    - ari           # Adjusted Rand Index
+    - nmi           # Normalized Mutual Info
+    - silhouette    # Silhouette score
+
+  # Reference clustering (ground truth for ARI/NMI)
+  # "leiden" = use Leiden clusters from full gene set as reference
+  reference_clusters: "leiden"
+
+# ── Misc ──────────────────────────────────────────────────────────────────────
+seed: 42
